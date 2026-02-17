@@ -194,9 +194,11 @@ fn draw_input_popup(f: &mut Frame, app: &App) {
 
     f.render_widget(input, popup_area);
 
-    // Show cursor at end of input
+    // Show cursor at end of input, clamped to popup inner width
+    let inner_width = popup_width.saturating_sub(2);
+    let cursor_offset = (buf.len() as u16).min(inner_width);
     f.set_cursor_position((
-        popup_area.x + 1 + buf.len() as u16,
+        popup_area.x + 1 + cursor_offset,
         popup_area.y + 1,
     ));
 }
