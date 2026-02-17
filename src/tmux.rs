@@ -146,7 +146,7 @@ pub fn switch_window(session: &str, window_index: u32) -> Result<()> {
 
 pub fn rename_session(old_name: &str, new_name: &str) -> Result<()> {
     let output = Command::new("tmux")
-        .args(["rename-session", "-t", old_name, new_name])
+        .args(["rename-session", "-t", old_name, "--", new_name])
         .output()
         .context("Failed to rename tmux session")?;
 
@@ -161,7 +161,7 @@ pub fn rename_session(old_name: &str, new_name: &str) -> Result<()> {
 pub fn rename_window(session: &str, window_index: u32, new_name: &str) -> Result<()> {
     let target = format!("{}:{}", session, window_index);
     let output = Command::new("tmux")
-        .args(["rename-window", "-t", &target, new_name])
+        .args(["rename-window", "-t", &target, "--", new_name])
         .output()
         .context("Failed to rename tmux window")?;
 

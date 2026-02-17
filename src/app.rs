@@ -267,7 +267,13 @@ impl App {
 
     pub fn selected_item(&self) -> Option<&SwitchItem> {
         let idx = self.selected_index();
-        self.current_items().get(idx)
+        let filtered = self.filtered_items();
+        // Only return the item if it's visible in the current filtered view
+        if filtered.iter().any(|(i, _)| *i == idx) {
+            self.current_items().get(idx)
+        } else {
+            None
+        }
     }
 
     pub fn switch_to_selected(&mut self) -> Result<()> {
@@ -374,10 +380,14 @@ fn shorten_path(path: &str) -> String {
     }
     // For file:// URIs
     if let Some(stripped) = path.strip_prefix("file://") {
-        // Remove hostname part if present
-        if let Some(pos) = stripped[1..].find('/') {
-            let file_path = &stripped[pos + 1..];
-            return shorten_path(file_path);
+        if stripped.starts_with('/') {
+            // file:///absolute/path - empty host, common form
+            let normalized = format!("/{}", stripped.trim_start_matches('/'));
+            return shorten_path(&normalized);
+        }
+        // file://host/path - strip hostname
+        if let Some(slash_pos) = stripped.find('/') {
+            return shorten_path(&stripped[slash_pos..]);
         }
     }
     path.to_string()

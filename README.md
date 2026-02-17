@@ -7,7 +7,7 @@ A lazygit-inspired TUI for switching between WezTerm tabs and tmux sessions.
 - List and switch between WezTerm tabs/panes
 - List and switch between tmux sessions and windows
 - Rename WezTerm tabs, tmux sessions, and tmux windows
-- Fuzzy filter to quickly find what you're looking for
+- Case-insensitive substring filter to quickly find what you're looking for
 - Vim-style keybindings
 
 ## Requirements

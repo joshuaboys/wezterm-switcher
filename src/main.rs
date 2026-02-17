@@ -13,9 +13,20 @@ use crossterm::{
 use ratatui::prelude::*;
 use std::io;
 
+/// Guard that restores terminal state on drop, ensuring cleanup even on early returns.
+struct TerminalGuard;
+
+impl Drop for TerminalGuard {
+    fn drop(&mut self) {
+        let _ = disable_raw_mode();
+        let _ = execute!(io::stdout(), LeaveAlternateScreen);
+    }
+}
+
 fn main() -> Result<()> {
     // Setup terminal
     enable_raw_mode()?;
+    let _guard = TerminalGuard;
     let mut stdout = io::stdout();
     execute!(stdout, EnterAlternateScreen)?;
     let backend = CrosstermBackend::new(stdout);
@@ -23,9 +34,7 @@ fn main() -> Result<()> {
 
     let result = run(&mut terminal);
 
-    // Restore terminal
-    disable_raw_mode()?;
-    execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
+    // _guard handles cleanup on drop, but show cursor explicitly
     terminal.show_cursor()?;
 
     if let Err(e) = result {
